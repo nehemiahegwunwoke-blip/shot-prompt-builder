@@ -1,0 +1,755 @@
+:root {
+  /* Surfaces */
+  --bg: #EDF0F3;
+  --panel: #FFFFFF;
+  --field: #F6F8FA;
+  --line: #D5DBE1;
+
+  /* Text */
+  --ink: #131A22;
+  --muted: #5B6672;
+
+  /* Brand */
+  --accent: #2446E0;
+  --accent-ink: #FFFFFF;
+  --soft: #E3E9FF;
+
+  /* Status */
+  --warn: #9A5600;
+  --ok: #1B7F4B;
+
+  /* Monitor (always dark) */
+  --mon: #0F151B;
+  --mon-ink: #DCE6F0;
+  --mon-dim: #7E8E9E;
+
+  /* Fonts */
+  --f-display: 'Space Grotesk', system-ui, sans-serif;
+  --f-body: 'Inter', system-ui, sans-serif;
+  --f-mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0C1116;
+    --panel: #141B22;
+    --field: #10161C;
+    --line: #27313B;
+
+    --ink: #E8EDF2;
+    --muted: #92A0AD;
+
+    --accent: #8AA2FF;
+    --accent-ink: #0C1116;
+    --soft: #1D2848;
+
+    --warn: #F0B44C;
+    --ok: #5BD08F;
+
+    --mon: #080C10;
+    --mon-ink: #DCE6F0;
+    --mon-dim: #6F7F8F;
+
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #0C1116;
+  --panel: #141B22;
+  --field: #10161C;
+  --line: #27313B;
+
+  --ink: #E8EDF2;
+  --muted: #92A0AD;
+
+  --accent: #8AA2FF;
+  --accent-ink: #0C1116;
+  --soft: #1D2848;
+
+  --warn: #F0B44C;
+  --ok: #5BD08F;
+
+  --mon: #080C10;
+  --mon-ink: #DCE6F0;
+  --mon-dim: #6F7F8F;
+
+  color-scheme: dark;
+}
+
+
+/* ==========================================================================
+   2. RESET & BASE
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  background: var(--bg);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.5 var(--f-body);
+  padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 96px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+img {
+  max-width: 100%;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+::placeholder {
+  color: var(--muted);
+  opacity: .7;
+}
+
+
+/* ==========================================================================
+   3. TYPOGRAPHY
+   ========================================================================== */
+
+h1,
+h2,
+h3 {
+  font-family: var(--f-display);
+  margin: 0;
+  text-wrap: balance;
+}
+
+label,
+.lbl {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+
+/* ==========================================================================
+   4. LAYOUT
+   ========================================================================== */
+
+.wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+/* Page header */
+header.top {
+  display: flex;
+  gap: 16px;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding-block: 28px 20px;
+}
+
+.brand h1 {
+  font-size: 2rem;
+  line-height: 1.1;
+  letter-spacing: -.02em;
+}
+
+.brand p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  max-width: 52ch;
+}
+
+.top-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Two-column page grid */
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Vertical stack helper */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Sticky right column */
+.side {
+  position: sticky;
+  top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+@media (max-width: 900px) {
+  .side {
+    position: static;
+  }
+}
+
+
+/* ==========================================================================
+   5. COMPONENTS
+   ========================================================================== */
+
+/* ---- 5.1 Buttons ------------------------------------------------------- */
+
+.btn {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 8px;
+  padding: 8px 14px;
+  cursor: pointer;
+  font-weight: 500;
+  font-size: 14px;
+  min-height: 40px;
+}
+
+.btn:hover {
+  border-color: var(--accent);
+}
+
+.btn.primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+.btn.primary:hover {
+  filter: brightness(1.08);
+}
+
+.btn.small {
+  min-height: 32px;
+  padding: 4px 10px;
+  font-size: 13px;
+}
+
+
+/* ---- 5.2 Panels & section titles -------------------------------------- */
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.sec-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.sec-title h2 {
+  font-size: 17px;
+}
+
+.sec-title span {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+
+/* ---- 5.3 Form fields --------------------------------------------------- */
+
+.fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+@media (max-width: 560px) {
+  .fields,
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.field.wide {
+  grid-column: 1 / -1;
+}
+
+input[type=text],
+textarea,
+select {
+  width: 100%;
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 9px 11px;
+  min-height: 40px;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 64px;
+}
+
+input[type=text]:focus,
+textarea:focus,
+select:focus {
+  border-color: var(--accent);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--soft);
+}
+
+/* Field group with divider */
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-block: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.group:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.group .hint {
+  font-size: 12px;
+  color: var(--muted);
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 400;
+  margin-left: 6px;
+}
+
+
+/* ---- 5.4 Chips, segments & checkboxes ---------------------------------- */
+
+.chips,
+.seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  border: 1px solid var(--line);
+  background: var(--field);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 13px;
+  cursor: pointer;
+  min-height: 32px;
+}
+
+.chip:hover {
+  border-color: var(--accent);
+}
+
+.chip[aria-pressed="true"] {
+  background: var(--soft);
+  border-color: var(--accent);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.check {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 14px;
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 400;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.check input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+
+
+/* ---- 5.5 Notes & status text ------------------------------------------- */
+
+.note {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0;
+}
+
+.note.warn {
+  color: var(--warn);
+}
+
+.note.ok {
+  color: var(--ok);
+}
+
+.empty {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 0;
+}
+
+
+/* ==========================================================================
+   6. FEATURES
+   ========================================================================== */
+
+/* ---- 6.1 Presets ------------------------------------------------------- */
+
+.presets {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.presets .btn {
+  font-size: 13px;
+  min-height: 34px;
+  padding: 4px 12px;
+}
+
+
+/* ---- 6.2 Monitor (output viewer) --------------------------------------- */
+
+.monitor {
+  background: var(--mon);
+  color: var(--mon-ink);
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+
+/* Top bar + timecode */
+.mon-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, .08);
+  font-family: var(--f-mono);
+  font-size: 12px;
+  color: var(--mon-dim);
+  flex-wrap: wrap;
+}
+
+.tc {
+  color: var(--mon-ink);
+  font-size: 14px;
+  letter-spacing: .08em;
+}
+
+.tc i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #E5484D;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+
+/* Tabs */
+.mon-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 10px 12px 0;
+  flex-wrap: wrap;
+}
+
+.mon-tabs button {
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 13px;
+  color: var(--mon-dim);
+  cursor: pointer;
+}
+
+.mon-tabs button[aria-selected="true"] {
+  color: var(--mon-ink);
+  border-color: rgba(255, 255, 255, .2);
+  background: rgba(255, 255, 255, .06);
+}
+
+/* Output textarea (placed after the generic textarea rules on purpose) */
+#out {
+  display: block;
+  width: 100%;
+  min-height: 230px;
+  background: transparent;
+  border: 0;
+  color: var(--mon-ink);
+  font: 13.5px/1.65 var(--f-mono);
+  padding: 14px 16px;
+  resize: vertical;
+  box-shadow: none;
+}
+
+#out:focus {
+  box-shadow: none;
+  outline: none;
+}
+
+.ph {
+  color: var(--mon-dim);
+}
+
+/* Negative prompt box + settings tags */
+.neg {
+  margin: 0 16px 14px;
+  padding: 10px 12px;
+  border: 1px dashed rgba(255, 255, 255, .2);
+  border-radius: 8px;
+  font: 13px/1.55 var(--f-mono);
+  color: var(--mon-ink);
+}
+
+.neg b {
+  color: var(--mon-dim);
+  font-weight: 500;
+  display: block;
+  font-size: 11px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  margin-bottom: 2px;
+}
+
+.set-in {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 0 16px 14px;
+  font: 12px var(--f-mono);
+  color: var(--mon-dim);
+}
+
+.set-in span {
+  border: 1px solid rgba(255, 255, 255, .16);
+  border-radius: 6px;
+  padding: 2px 8px;
+  color: var(--mon-ink);
+}
+
+/* Footer actions */
+.mon-foot {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  border-top: 1px solid rgba(255, 255, 255, .08);
+  align-items: center;
+}
+
+.mon-foot .btn {
+  background: transparent;
+  color: var(--mon-ink);
+  border-color: rgba(255, 255, 255, .22);
+}
+
+.mon-foot .btn.primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+.status {
+  margin-left: auto;
+  font: 12px var(--f-mono);
+  color: var(--mon-dim);
+}
+
+
+/* ---- 6.3 Meter --------------------------------------------------------- */
+
+.meter {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.meter-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+  flex-wrap: wrap;
+}
+
+.meter-head b {
+  font-family: var(--f-display);
+}
+
+.bar {
+  height: 8px;
+  border-radius: 99px;
+  background: var(--field);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.bar i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  width: 0;
+  transition: width .25s;
+}
+
+.missing {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.missing .chip {
+  cursor: default;
+  font-size: 12px;
+  min-height: 26px;
+  padding: 2px 10px;
+  background: transparent;
+  border-style: dashed;
+}
+
+
+/* ---- 6.4 Shots list ---------------------------------------------------- */
+
+.shots {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.shot {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: var(--field);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.shot p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  /* NOTE: add `-webkit-line-clamp: 3;` (and `line-clamp: 3;`) here if you want truncation */
+}
+
+.shot-h {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: center;
+  font: 12px var(--f-mono);
+  color: var(--muted);
+}
+
+.shot-h div {
+  display: flex;
+  gap: 6px;
+}
+
+
+/* ==========================================================================
+   7. MOBILE ACTION BAR
+   ========================================================================== */
+
+.mobilebar {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .mobilebar {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    gap: 8px;
+    background: var(--panel);
+    border-top: 1px solid var(--line);
+    padding: 10px max(16px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  }
+
+  .mobilebar .btn {
+    flex: 1;
+  }
+}
+
+
+/* ==========================================================================
+   8. ACCESSIBILITY
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .bar i {
+    transition: none;
+  }
+}
+
+ 

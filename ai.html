@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shot Prompt Builder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="ai.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <h1>Shot Prompt Builder</h1>
+      <p>Describe one shot, pick the camera and look, and get a clean prompt for any AI video model. Nothing to memorize.</p>
+    </div>
+    <div class="top-actions">
+      <button class="btn" id="surprise" type="button">Surprise me</button>
+      <button class="btn" id="reset" type="button">Clear</button>
+      <button class="btn" id="theme" type="button" aria-label="Switch light or dark theme">Theme</button>
+    </div>
+  </header>
+ 
+  <div class="grid">
+    <main class="stack">
+      <section class="panel">
+        <div class="sec-title"><h2>Start from a recipe</h2><span>Fills every field, then edit</span></div>
+        <div class="presets" id="presets"></div>
+      </section>
+ 
+      <section class="panel">
+        <div class="sec-title"><h2>1. What is in the shot</h2><span>Plain words work best</span></div>
+        <div class="fields">
+          <div class="field wide"><label for="subject">Subject</label>
+            <input type="text" id="subject" data-k="subject" placeholder="a weathered fisherman in a yellow raincoat" autocomplete="off"></div>
+          <div class="field wide"><label for="action">Action</label>
+            <input type="text" id="action" data-k="action" placeholder="hauls a heavy net over the side of a small boat" autocomplete="off"></div>
+          <div class="field wide"><label for="setting">Setting</label>
+            <input type="text" id="setting" data-k="setting" placeholder="a grey harbor at dawn, gulls circling, light rain" autocomplete="off"></div>
+        </div>
+      </section>
+ 
+      <section class="panel" id="pickers">
+        <div class="sec-title"><h2>2. Camera and look</h2><span>Tap to pick, tap again to remove</span></div>
+        <div id="groups"></div>
+      </section>
+ 
+      <section class="panel">
+        <div class="sec-title"><h2>3. Finishing touches</h2><span>All optional</span></div>
+        <div class="fields">
+          <div class="field"><label for="palette">Color palette</label>
+            <input type="text" id="palette" data-k="palette" placeholder="muted teal and warm amber" autocomplete="off"></div>
+          <div class="field"><label for="audio">Sound or dialogue</label>
+            <input type="text" id="audio" data-k="audio" placeholder="rain on water, distant foghorn" autocomplete="off"></div>
+          <div class="field wide"><label for="negative">Leave out</label>
+            <input type="text" id="negative" data-k="negative" placeholder="text overlays, watermark, extra fingers, blurry faces" autocomplete="off"></div>
+        </div>
+        <div class="row" style="margin-top:14px">
+          <div class="field"><span class="lbl">Aspect ratio</span><div class="seg" id="ratio"></div></div>
+          <div class="field"><span class="lbl">Length</span><div class="seg" id="dur"></div></div>
+        </div>
+      </section>
+    </main>
+ 
+    <aside class="side">
+      <section class="monitor" aria-label="Prompt output">
+        <div class="mon-bar">
+          <span class="tc"><i></i><span id="tc">00:00:08:00</span></span>
+          <span id="wc">0 words</span>
+        </div>
+        <div class="mon-tabs" role="tablist" id="formats"></div>
+        <textarea id="out" readonly aria-label="Generated prompt" spellcheck="false"></textarea>
+        <div class="neg" id="negbox" hidden><b>Negative prompt (paste in its own box)</b><span id="negtext"></span></div>
+        <div class="set-in" id="setin"></div>
+        <div class="mon-foot">
+          <button class="btn primary" id="copy" type="button">Copy prompt</button>
+          <button class="btn" id="add" type="button">Add to shot list</button>
+          <span class="status" id="status" role="status" aria-live="polite"></span>
+        </div>
+      </section>
+ 
+      <section class="panel">
+        <div class="sec-title"><h2>Target model</h2><span>Changes length advice and format</span></div>
+        <div class="field"><label for="model" class="lbl">Model</label><select id="model"></select></div>
+        <p class="note" id="modeltip" style="margin-top:10px"></p>
+        <label class="check" style="margin-top:12px"><input type="checkbox" id="specs"> Write aspect ratio and length into the prompt text</label>
+      </section>
+ 
+      <section class="panel meter">
+        <div class="meter-head"><b id="mscore">0 of 7 ingredients</b><span id="mlen"></span></div>
+        <div class="bar"><i id="mbar"></i></div>
+        <p class="note" id="mtip"></p>
+        <div class="missing" id="missing"></div>
+      </section>
+ 
+      <section class="panel">
+        <div class="sec-title"><h2>Shot list</h2><span id="shotcount">0 shots</span></div>
+        <ul class="shots" id="shots"></ul>
+        <p class="empty" id="shotempty">Build a shot, press Add to shot list, then repeat for the next one. Copy the whole sequence when you are done.</p>
+        <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn small" id="copyall" type="button">Copy all shots</button>
+          <button class="btn small" id="clearall" type="button">Remove all</button>
+        </div>
+      </section>
+    </aside>
+  </div>
+</div>
+ 
+<div class="mobilebar">
+  <button class="btn primary" id="copy2" type="button">Copy prompt</button>
+  <button class="btn" id="add2" type="button">Add to shot list</button>
+</div>
+
+ 
+<script src="ai.js"></script>
+
+</body>
+</html>
+ 
