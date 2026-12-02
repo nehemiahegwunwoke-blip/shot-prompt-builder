@@ -714,6 +714,92 @@
     }
   }
 
+  var suggestionTimer;
+  var suggestionController;
+  var suggestionRequestId = 0;
+
+  function requestSuggestions() {
+    clearTimeout(suggestionTimer);
+    if (suggestionController) suggestionController.abort();
+
+    var requestId = ++suggestionRequestId;
+    var selected = {};
+    var candidates = {};
+
+    GROUPS.forEach(function (group) {
+      var picked = group.multi ? state[group.k].slice() : (state[group.k] ? [state[group.k]] : []);
+      if (picked.length) selected[group.k] = picked;
+      var available = group.opts.filter(function (option) { return picked.indexOf(option) === -1; });
+      if (available.length) candidates[group.k] = available;
+    });
+
+    var status = $('suggestion-status');
+    var list = $('suggestion-list');
+    list.textContent = '';
+
+    if (!Object.keys(selected).length) {
+      status.textContent = 'Choose a camera or look feature to get ideas.';
+      return;
+    }
+
+    if (!Object.keys(candidates).length) {
+      status.textContent = 'You have selected every available feature.';
+      return;
+    }
+
+    status.textContent = 'Finding ideas...';
+    suggestionTimer = setTimeout(function () {
+      suggestionController = new AbortController();
+      fetch('/api/suggestions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          context: {
+            subject: state.subject,
+            action: state.action,
+            setting: state.setting
+          },
+          selected: selected,
+          candidates: candidates
+        }),
+        signal: suggestionController.signal
+      }).then(function (response) {
+        return response.json().then(function (body) {
+          if (!response.ok) throw new Error(body.error || 'Gemini suggestions are unavailable.');
+          return body;
+        });
+      }).then(function (body) {
+        if (requestId !== suggestionRequestId) return;
+        if (!Array.isArray(body.suggestions)) throw new Error('Gemini returned an invalid suggestion response.');
+        renderSuggestions(body.suggestions);
+      }).catch(function (error) {
+        if (error.name === 'AbortError' || requestId !== suggestionRequestId) return;
+        status.textContent = error.message || 'Could not load suggestions. Please try again.';
+      });
+    }, 450);
+  }
+
+  function renderSuggestions(suggestions) {
+    var host = $('suggestion-list');
+    host.textContent = '';
+    $('suggestion-status').textContent = suggestions.length
+      ? 'Try one of these additions:'
+      : 'No extra ideas yet. Try another feature.';
+
+    suggestions.forEach(function (suggestion) {
+      var group = GROUPS.filter(function (item) { return item.k === suggestion.key; })[0];
+      if (!group || group.opts.indexOf(suggestion.value) === -1) return;
+
+      var button = el('button', 'suggestion', '');
+      button.type = 'button';
+      button.dataset.suggestionKey = group.k;
+      button.dataset.suggestionValue = suggestion.value;
+      button.appendChild(el('b', '', group.label + ': ' + cap(suggestion.value)));
+      if (suggestion.reason) button.appendChild(el('span', '', suggestion.reason));
+      host.appendChild(button);
+    });
+  }
+
 
   /* ==========================================================================
      8. EVENT WIRING
@@ -736,6 +822,16 @@
       var group = GROUPS.filter(function (x) { return x.k === chipHost.dataset.g; })[0];
       toggleChip(group, b.dataset.v);
       changed();
+      requestSuggestions();
+      return;
+    }
+
+    if (b.dataset.suggestionKey) {
+      var suggestionGroup = GROUPS.filter(function (x) { return x.k === b.dataset.suggestionKey; })[0];
+      if (!suggestionGroup) return;
+      toggleChip(suggestionGroup, b.dataset.suggestionValue);
+      changed();
+      requestSuggestions();
       return;
     }
 
