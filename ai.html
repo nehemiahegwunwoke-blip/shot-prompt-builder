@@ -76,10 +76,19 @@
         </div>
         <div class="mon-tabs" role="tablist" id="formats"></div>
         <textarea id="out" readonly aria-label="Generated prompt" spellcheck="false"></textarea>
+        <section class="refinement" id="refinement" aria-live="polite" hidden>
+          <div class="refinement-head">
+            <b>Refined alternative</b>
+            <button class="btn small" id="copy-refined" type="button">Copy refined prompt</button>
+          </div>
+          <textarea id="refined-output" readonly aria-label="Gemini refined prompt" spellcheck="false"></textarea>
+          <p class="note" id="refine-status">Your original prompt and selected features stay unchanged.</p>
+        </section>
         <div class="neg" id="negbox" hidden><b>Negative prompt (paste in its own box)</b><span id="negtext"></span></div>
         <div class="set-in" id="setin"></div>
         <div class="mon-foot">
           <button class="btn primary" id="copy" type="button">Copy prompt</button>
+          <button class="btn" id="refine" type="button">Refine with Gemini</button>
           <button class="btn" id="add" type="button">Add to shot list</button>
           <span class="status" id="status" role="status" aria-live="polite"></span>
         </div>

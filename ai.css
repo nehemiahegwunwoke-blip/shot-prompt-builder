@@ -547,6 +547,46 @@ select:focus {
   outline: none;
 }
 
+.refinement {
+  margin: 0 16px 14px;
+  padding: 10px 12px;
+  border: 1px dashed rgba(255, 255, 255, .2);
+  border-radius: 8px;
+}
+
+.refinement-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  color: var(--mon-ink);
+  font-size: 12px;
+}
+
+#refined-output {
+  display: block;
+  width: 100%;
+  min-height: 150px;
+  margin-top: 8px;
+  background: rgba(255, 255, 255, .04);
+  border-color: rgba(255, 255, 255, .16);
+  color: var(--mon-ink);
+  font: 13px/1.6 var(--f-mono);
+  resize: vertical;
+  box-shadow: none;
+}
+
+#refined-output:focus {
+  box-shadow: none;
+  outline: none;
+}
+
+.refinement .note {
+  margin-top: 8px;
+  color: var(--mon-dim);
+}
+
 .ph {
   color: var(--mon-dim);
 }
@@ -607,6 +647,11 @@ select:focus {
   background: var(--accent);
   color: var(--accent-ink);
   border-color: var(--accent);
+}
+
+.mon-foot .btn:disabled {
+  cursor: wait;
+  opacity: .65;
 }
 
 .status {

@@ -582,6 +582,7 @@
   }
 
   function renderAll() {
+    clearRefinement();
     renderChipState();
     renderFields();
     renderOutput();
@@ -590,6 +591,7 @@
 
   /* Called after any state change from user input */
   function changed() {
+    clearRefinement();
     save();
     renderChipState();
     renderOutput();
@@ -630,6 +632,74 @@
      ========================================================================== */
 
   function copyMain() { copyText($('out').value, $('out')); }
+
+  var refineController;
+  var refineRequestId = 0;
+
+  function clearRefinement() {
+    refineRequestId++;
+    if (refineController) {
+      refineController.abort();
+      refineController = null;
+    }
+    $('refinement').hidden = true;
+    $('refined-output').value = '';
+    $('refine-status').textContent = 'Your original prompt and selected features stay unchanged.';
+    $('refine').disabled = false;
+  }
+
+  function refinePrompt() {
+    var prompt = $('out').value.trim();
+    if (!prompt) { say('Build a prompt first'); return; }
+
+    if (refineController) refineController.abort();
+    var requestId = ++refineRequestId;
+    var controller = new AbortController();
+    refineController = controller;
+
+    var selectedFeatures = [];
+    GROUPS.forEach(function (group) {
+      var selected = group.multi ? state[group.k] : (state[group.k] ? [state[group.k]] : []);
+      selectedFeatures = selectedFeatures.concat(selected);
+    });
+
+    $('refinement').hidden = false;
+    $('refined-output').value = '';
+    $('refine-status').textContent = 'Refining your prompt...';
+    $('refine').disabled = true;
+
+    fetch('/api/refine', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        prompt: prompt,
+        model: state.model,
+        format: state.format,
+        selectedFeatures: selectedFeatures
+      }),
+      signal: controller.signal
+    }).then(function (response) {
+      return response.json().then(function (body) {
+        if (!response.ok) throw new Error(body.error || 'Gemini could not refine this prompt.');
+        return body;
+      });
+    }).then(function (body) {
+      if (requestId !== refineRequestId) return;
+      if (typeof body.refinedPrompt !== 'string' || !body.refinedPrompt.trim()) {
+        throw new Error('Gemini returned an invalid refined prompt.');
+      }
+      $('refined-output').value = body.refinedPrompt;
+      $('refine-status').textContent = 'Alternative ready. Your original prompt and selected features stay unchanged.';
+    }).catch(function (error) {
+      if (error.name === 'AbortError' || requestId !== refineRequestId) return;
+      $('refine-status').textContent = error.message || 'Could not refine the prompt. Please try again.';
+    }).then(function () {
+      if (requestId === refineRequestId) {
+        refineController = null;
+        $('refine').disabled = false;
+      }
+    });
+  }
 
   function addShot() {
     if (!hasSubjectOrAction(state)) { say('Describe a subject first'); return; }
@@ -864,6 +934,10 @@
   /* Static buttons (desktop + mobile bar share handlers) */
   $('copy').addEventListener('click', copyMain);
   $('copy2').addEventListener('click', copyMain);
+  $('refine').addEventListener('click', refinePrompt);
+  $('copy-refined').addEventListener('click', function () {
+    copyText($('refined-output').value, $('refined-output'));
+  });
   $('add').addEventListener('click', addShot);
   $('add2').addEventListener('click', addShot);
   $('copyall').addEventListener('click', copyAllShots);
